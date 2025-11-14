@@ -11,14 +11,15 @@ export default function IntroScene({ onComplete }: IntroSceneProps) {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const [dimensions, setDimensions] = useState({ width: 1920, height: 1080 });
   const [mounted, setMounted] = useState(false);
-  const [particlePositions, setParticlePositions] = useState<Array<{ x: number; y: number; delay: number; duration: number }>>([]);
+  const [particlePositions, setParticlePositions] = useState<
+    Array<{ x: number; y: number; delay: number; duration: number }>
+  >([]);
 
   useEffect(() => {
     setMounted(true);
     if (typeof window !== 'undefined') {
       setDimensions({ width: window.innerWidth, height: window.innerHeight });
-      
-      // Generate particle positions once on client mount
+
       const positions = Array.from({ length: 50 }).map(() => ({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
@@ -26,10 +27,9 @@ export default function IntroScene({ onComplete }: IntroSceneProps) {
         duration: 3 + Math.random() * 2,
       }));
       setParticlePositions(positions);
-      
+
       const handleResize = () => {
         setDimensions({ width: window.innerWidth, height: window.innerHeight });
-        // Regenerate positions on resize
         const newPositions = Array.from({ length: 50 }).map(() => ({
           x: Math.random() * window.innerWidth,
           y: Math.random() * window.innerHeight,
@@ -38,7 +38,7 @@ export default function IntroScene({ onComplete }: IntroSceneProps) {
         }));
         setParticlePositions(newPositions);
       };
-      
+
       window.addEventListener('resize', handleResize);
       return () => window.removeEventListener('resize', handleResize);
     }
@@ -47,7 +47,7 @@ export default function IntroScene({ onComplete }: IntroSceneProps) {
   useEffect(() => {
     timerRef.current = setTimeout(() => {
       onComplete();
-    }, 6000); // 6 seconds for intro
+    }, 6000);
 
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -55,7 +55,10 @@ export default function IntroScene({ onComplete }: IntroSceneProps) {
   }, [onComplete]);
 
   return (
-    <div className="fixed inset-0 bg-black z-50 flex items-center justify-center" suppressHydrationWarning>
+    <div
+      className="fixed inset-0 bg-black z-50 flex items-center justify-center"
+      suppressHydrationWarning
+    >
       {/* Particle background */}
       {mounted && (
         <div className="absolute inset-0 overflow-hidden">
@@ -82,7 +85,7 @@ export default function IntroScene({ onComplete }: IntroSceneProps) {
         </div>
       )}
 
-      {/* Main text */}
+      {/* PROFESSIONAL TEXT */}
       <motion.div
         className="text-center px-8"
         initial={{ opacity: 0, y: 20 }}
@@ -95,43 +98,48 @@ export default function IntroScene({ onComplete }: IntroSceneProps) {
           animate={{ opacity: 1 }}
           transition={{ duration: 2, delay: 1 }}
         >
-          In a sky of a billion stars,
+          Interactive Stellar Visualization
         </motion.h1>
+
         <motion.h2
           className="text-3xl md:text-5xl font-light text-purple-300 text-glow-purple"
-          
-          
-          
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 2, delay: 2.5 }}
         >
-          only one feels like home...
+          Mapping real astronomical data in 3D space
         </motion.h2>
       </motion.div>
 
       {/* Floating orbs */}
-      {mounted && Array.from({ length: 5 }).map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute w-32 h-32 rounded-full bg-purple-500/20 blur-3xl"
-          initial={{
-            x: dimensions.width * 0.2 + (i * dimensions.width * 0.15),
-            y: dimensions.height * 0.2 + (i * dimensions.height * 0.15),
-            scale: 0,
-          }}
-          animate={{
-            scale: [0, 1, 0],
-            x: dimensions.width * 0.2 + (i * dimensions.width * 0.15) + Math.sin(Date.now() * 0.001 + i) * 100,
-            y: dimensions.height * 0.2 + (i * dimensions.height * 0.15) + Math.cos(Date.now() * 0.001 + i) * 100,
-          }}
-          transition={{
-            duration: 4,
-            repeat: Infinity,
-            delay: i * 0.8,
-          }}
-        />
-      ))}
+      {mounted &&
+        Array.from({ length: 5 }).map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-32 h-32 rounded-full bg-purple-500/20 blur-3xl"
+            initial={{
+              x: dimensions.width * 0.2 + i * dimensions.width * 0.15,
+              y: dimensions.height * 0.2 + i * dimensions.height * 0.15,
+              scale: 0,
+            }}
+            animate={{
+              scale: [0, 1, 0],
+              x:
+                dimensions.width * 0.2 +
+                i * dimensions.width * 0.15 +
+                Math.sin(Date.now() * 0.001 + i) * 100,
+              y:
+                dimensions.height * 0.2 +
+                i * dimensions.height * 0.15 +
+                Math.cos(Date.now() * 0.001 + i) * 100,
+            }}
+            transition={{
+              duration: 4,
+              repeat: Infinity,
+              delay: i * 0.8,
+            }}
+          />
+        ))}
     </div>
   );
 }
