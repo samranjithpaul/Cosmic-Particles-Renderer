@@ -77,13 +77,23 @@ Real RA/Dec coordinates are transformed into normalized 3D scene positions:
 
 ## 🧠 How Coordinates Were Created
 
-1. **Data Source** — RA, Dec, and distance from astronomical catalogs  
-2. **Radians Conversion**  
-3. **Spherical → Cartesian Conversion**  
-4. **Normalization** to ±15 units for cinematic readability  
-5. **Orientation Tuning** for camera framing and depth  
-6. **Overlap Avoidance** using manual adjustments  
-7. **Export** to `stars.json` for rendering  
+
+1. **Collect Data:** Gather real RA (hours), Dec (degrees), and Distance (light years).
+2. **Convert to Radians:**
+   ```js
+   RA_radians = (RA_hours / 24) * 2 * Math.PI;
+   Dec_radians = (Dec_degrees * Math.PI) / 180;
+   ```
+3. **Convert to Cartesian:**
+   ```js
+   x = distance * Math.cos(Dec_radians) * Math.cos(RA_radians);
+   y = distance * Math.sin(Dec_radians);
+   z = distance * Math.cos(Dec_radians) * Math.sin(RA_radians);
+   ```
+4. **Normalize & Scale:** Scale so all stars fit nicely in a cube of ±15 units.
+5. **Artistic Adjustments:** Rotate and tweak for cinematic composition, avoiding overlap.
+6. **Review in 3D:** Ensure emotional “rightness” and balance.
+7. **Save:** Results exported to `stars.json` for use in the app.
 
 This pipeline preserves scientific accuracy while maintaining visual clarity.
 
